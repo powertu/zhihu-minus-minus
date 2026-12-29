@@ -21,7 +21,7 @@ env:
 jobs:
   build-ios-tipa:
     name: Build unsigned iOS 16.0 TIPA
-    runs-on: xcode-27
+    runs-on: xcode-27-xlarge
     timeout-minutes: 90
 
     steps:
