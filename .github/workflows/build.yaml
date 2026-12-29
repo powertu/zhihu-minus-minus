@@ -210,7 +210,7 @@ jobs:
           retention-days: 7
 
   build-ios:
-    name: Build unsigned iOS IPA
+    name: Build unsigned iOS TIPA
     needs: quality
     runs-on: xcode-27
     env:
@@ -319,12 +319,12 @@ jobs:
           fi
           echo "Sentry source map upload completed and server processing verified."
 
-      - name: Package unsigned IPA
+      - name: Package unsigned TIPA
         id: ios-artifact
         run: |
           APP_VERSION=$(node -p "require('./package.json').version")
-          IPA_NAME="zhihu-minus-minus-v${APP_VERSION}-unsigned.ipa"
-          ARTIFACT_DIR="${RUNNER_TEMP}/ipa-build"
+          TIPA_NAME="zhihu-minus-minus-v${APP_VERSION}-unsigned.tipa"
+          ARTIFACT_DIR="${RUNNER_TEMP}/tipa-build"
           APP_PATH=$(find build -name "*.app" | head -n 1)
 
           if [ -z "$APP_PATH" ]; then
@@ -336,13 +336,13 @@ jobs:
           cp -R "$APP_PATH" "${ARTIFACT_DIR}/Payload/"
           python3 scripts/strip-ios-app.py "${ARTIFACT_DIR}/Payload/$(basename "$APP_PATH")"
           cd "$ARTIFACT_DIR"
-          zip -r "$IPA_NAME" Payload
-          echo "path=${ARTIFACT_DIR}/${IPA_NAME}" >> "$GITHUB_OUTPUT"
+          zip -r "$TIPA_NAME" Payload
+          echo "path=${ARTIFACT_DIR}/${TIPA_NAME}" >> "$GITHUB_OUTPUT"
 
       - name: Upload iOS artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ios-unsigned-ipa
+          name: ios-unsigned-tipa
           path: ${{ steps.ios-artifact.outputs.path }}
           if-no-files-found: error
           retention-days: 7
@@ -376,20 +376,20 @@ jobs:
           RELEASE_TAG="v${APP_VERSION}"
           PRIMARY_APK="dist/zhihu-minus-minus-v${APP_VERSION}-arm64-v8a.apk"
           mapfile -t APKS < <(find dist -maxdepth 1 -type f -name "*.apk" | sort)
-          mapfile -t IPAS < <(find dist -maxdepth 1 -type f -name "*.ipa" | sort)
+          mapfile -t TIPAS < <(find dist -maxdepth 1 -type f -name "*.tipa" | sort)
 
           if [ ! -f "$PRIMARY_APK" ]; then
             echo "Primary arm64-v8a APK was not found at $PRIMARY_APK"
             exit 1
           fi
 
-          if [ "${#APKS[@]}" -ne 4 ] || [ "${#IPAS[@]}" -ne 1 ]; then
-            echo "Expected four APKs and one IPA, found ${#APKS[@]} APKs and ${#IPAS[@]} IPAs"
+          if [ "${#APKS[@]}" -ne 4 ] || [ "${#TIPAS[@]}" -ne 1 ]; then
+            echo "Expected four APKs and one TIPA, found ${#APKS[@]} APKs and ${#TIPAS[@]} TIPAs"
             exit 1
           fi
 
           python3 scripts/generate-altstore-source.py \
-            --ipa "${IPAS[0]}" \
+            --ipa "${TIPAS[0]}" \
             --output dist/altstore-source.json \
             --repository "$GITHUB_REPOSITORY" \
             --commit "$GITHUB_SHA" \
@@ -397,7 +397,7 @@ jobs:
 
           (
             cd dist
-            sha256sum ./*.apk ./*.ipa ./altstore-source.json > SHA256SUMS.txt
+            sha256sum ./*.apk ./*.tipa ./altstore-source.json > SHA256SUMS.txt
           )
 
           echo "tag=${RELEASE_TAG}" >> "$GITHUB_OUTPUT"
@@ -425,7 +425,7 @@ jobs:
             --target "$GITHUB_SHA"
             --generate-notes
             --fail-on-no-commits
-            --notes "Android：大多数手机和平板请下载已验证的 arm64-v8a 主包；其余 compat APK 未经实机验证，仅供对应架构设备手动安装。iOS 为未签名 IPA，SideStore / AltStore Classic 订阅源：https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/altstore-source.json 。SHA256SUMS.txt 可用于校验下载文件。"
+            --notes "Android：大多数手机和平板请下载已验证的 arm64-v8a 主包；其余 compat APK 未经实机验证，仅供对应架构设备手动安装。iOS 为未签名 TIPA（IPA 改后缀），SideStore / AltStore Classic 订阅源：https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/altstore-source.json 。SHA256SUMS.txt 可用于校验下载文件。"
             --draft
           )
 
@@ -436,7 +436,7 @@ jobs:
 
           mapfile -t REMAINING_FILES < <(
             find dist -maxdepth 1 -type f \
-              \( -name "*.apk" -o -name "*.ipa" -o -name "altstore-source.json" -o -name "SHA256SUMS.txt" \) \
+              \( -name "*.apk" -o -name "*.tipa" -o -name "altstore-source.json" -o -name "SHA256SUMS.txt" \) \
               ! -path "$PRIMARY_APK" |
               sort
           )

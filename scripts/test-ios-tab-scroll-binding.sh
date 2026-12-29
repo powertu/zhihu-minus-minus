@@ -30,7 +30,7 @@ app_dir="$build_dir/TabBindingTests.app"
 mkdir -p "$app_dir"
 helper_dir="$repo_root/node_modules/react-native-screens/ios/helpers/scroll-view"
 xcrun --sdk iphonesimulator clang++ \
-  -std=c++20 -fobjc-arc -target "$(uname -m)-apple-ios16.4-simulator" -isysroot "$sdk_path" \
+  -std=c++20 -fobjc-arc -target "$(uname -m)-apple-ios16.0-simulator" -isysroot "$sdk_path" \
   -framework UIKit -framework Foundation -framework CoreGraphics \
   -I "$repo_root/node_modules/react-native-screens/ios/protocols" -I "$helper_dir" \
   "$repo_root/tests/native/ios-tab-scroll-binding.mm" \
@@ -45,7 +45,7 @@ cat > "$app_dir/Info.plist" <<'PLIST'
 <key>CFBundleExecutable</key><string>TabBindingTests</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleVersion</key><string>1</string>
-<key>MinimumOSVersion</key><string>16.4</string>
+<key>MinimumOSVersion</key><string>16.0</string>
 <key>LSRequiresIPhoneOS</key><true/>
 <key>UILaunchScreen</key><dict/>
 </dict></plist>

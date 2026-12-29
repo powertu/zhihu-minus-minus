@@ -5,7 +5,7 @@ setopt null_glob
 export PATH=/usr/bin:/bin:/usr/sbin:/sbin
 die() { print -u2 -r -- "$*"; exit 1; }
 usage() {
-  echo "用法: scripts/sign-ios-ipa.sh [--sign-only] <未签名.ipa> [输出.ipa]"
+  echo "用法: scripts/sign-ios-ipa.sh [--sign-only] <未签名.tipa|.ipa> [输出.tipa|.ipa]"
   echo "默认重签并安装到所选真机。--sign-only 仅生成签名包。"
 }
 install_app=yes
@@ -13,10 +13,10 @@ if [[ ${1:-} == --help ]]; then usage; exit 0; fi
 if [[ ${1:-} == --sign-only ]]; then install_app=no; shift; fi
 if (( $# < 1 || $# > 2 )); then usage; exit 2; fi
 input=${1:a}
-output=${2:-${input%.ipa}-signed.ipa}
+output=${2:-${input%.*}-signed.tipa}
 output=${output:a}
-[[ -f $input && $input == *.ipa ]] || die "请提供 IPA 文件"
-[[ $output == *.ipa && ! -e $output && ! -L $output && -d ${output:h} ]] || die "输出路径无效或已存在: $output"
+[[ -f $input && ( $input == *.tipa || $input == *.ipa ) ]] || die "请提供 TIPA 或 IPA 文件"
+[[ ( $output == *.tipa || $output == *.ipa ) && ! -e $output && ! -L $output && -d ${output:h} ]] || die "输出路径无效或已存在: $output"
 work=$(mktemp -d "${TMPDIR:-/tmp}/zhihu-sign.XXXXXXXX")
 trap 'rm -rf -- "$work"' EXIT
 cd "$work"
@@ -96,7 +96,7 @@ cat > Seed.xcodeproj/project.pbxproj <<'PBX'
   A2 = {isa = XCConfigurationList; buildConfigurations = (A5,); defaultConfigurationName = Debug; };
   A3 = {isa = PBXGroup; children = (A6,A7,); sourceTree = "<group>"; };
   A4 = {isa = PBXNativeTarget; name = Seed; buildConfigurationList = A8; buildPhases = (A9,); productReference = A7; productType = "com.apple.product-type.application"; };
-  A5 = {isa = XCBuildConfiguration; name = Debug; buildSettings = {SDKROOT = iphoneos; SUPPORTED_PLATFORMS = iphoneos; ALWAYS_SEARCH_USER_PATHS = NO; IPHONEOS_DEPLOYMENT_TARGET = 16.4; }; };
+  A5 = {isa = XCBuildConfiguration; name = Debug; buildSettings = {SDKROOT = iphoneos; SUPPORTED_PLATFORMS = iphoneos; ALWAYS_SEARCH_USER_PATHS = NO; IPHONEOS_DEPLOYMENT_TARGET = 16.0; }; };
   A6 = {isa = PBXFileReference; path = main.c; lastKnownFileType = sourcecode.c.c; sourceTree = "<group>"; };
   A7 = {isa = PBXFileReference; path = Seed.app; explicitFileType = wrapper.application; sourceTree = BUILT_PRODUCTS_DIR; };
   A8 = {isa = XCConfigurationList; buildConfigurations = (B1,); defaultConfigurationName = Debug; };

@@ -80,9 +80,9 @@ xcodebuild -workspace "$WORKSPACE" \
   CODE_SIGN_ENTITLEMENTS="" \
   clean build
 
-echo "🗜️ [3/3] 开始打包成 .ipa 文件..."
+echo "🗜️ [3/3] 开始打包成 .tipa 文件..."
 APP_VERSION=$(node -p "require('./package.json').version")
-IPA_NAME="zhihu-minus-minus-v${APP_VERSION}-unsigned.ipa"
+TIPA_NAME="zhihu-minus-minus-v${APP_VERSION}-unsigned.tipa"
 
 APPS=(build/Release-iphoneos/*.app)
 if [ "${#APPS[@]}" -ne 1 ]; then
@@ -90,13 +90,13 @@ if [ "${#APPS[@]}" -ne 1 ]; then
   exit 1
 fi
 
-# 只清理本次临时目录；不删除其他版本 IPA 或用户已有的 Payload。
-PACKAGE_DIRECTORY="$(mktemp -d "$PROJECT_ROOT/build/ipa.XXXXXX")"
+# 只清理本次临时目录；不删除其他版本 TIPA 或用户已有的 Payload。
+PACKAGE_DIRECTORY="$(mktemp -d "$PROJECT_ROOT/build/tipa.XXXXXX")"
 mkdir -p "$PACKAGE_DIRECTORY/Payload"
 cp -R "${APPS[0]}" "$PACKAGE_DIRECTORY/Payload/"
 python3 "$PROJECT_ROOT/scripts/strip-ios-app.py" "$PACKAGE_DIRECTORY/Payload/$(basename "${APPS[0]}")"
-(cd "$PACKAGE_DIRECTORY" && zip -qr "$IPA_NAME" Payload)
-mv "$PACKAGE_DIRECTORY/$IPA_NAME" "$PROJECT_ROOT/$IPA_NAME"
+(cd "$PACKAGE_DIRECTORY" && zip -qr "$TIPA_NAME" Payload)
+mv "$PACKAGE_DIRECTORY/$TIPA_NAME" "$PROJECT_ROOT/$TIPA_NAME"
 
-echo "✅ 打包完成！未签名 IPA 生成成功！"
-echo "👉 产物路径: $PROJECT_ROOT/$IPA_NAME"
+echo "✅ 打包完成！未签名 TIPA 生成成功！"
+echo "👉 产物路径: $PROJECT_ROOT/$TIPA_NAME"

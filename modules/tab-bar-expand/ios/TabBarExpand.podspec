@@ -5,7 +5,7 @@ Pod::Spec.new do |s|
   s.description    = 'Expo module used by Zhihu-- to bring the system tab bar back as soon as a list is dragged back up.'
   s.author         = ''
   s.homepage       = 'https://github.com/huamurui/zhihu-minus-minus'
-  s.platforms      = { :ios => '16.4' }
+  s.platforms      = { :ios => '16.0' }
   s.source         = { git: '' }
   s.static_framework = true
 

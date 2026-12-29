@@ -19,12 +19,12 @@
 - Python 3：用于未签名 iOS 包的符号裁剪校验、AltStore/SideStore 订阅源及对应测试，仅使用标准库；实际裁剪调用 Xcode 的 `strip`。
 - Expo SDK 58、React Native 0.88、React 19.3、严格模式 TypeScript 6。
 - Android 的 `minSdkVersion` 为 24（Android 7.0）。已实测的最低系统是三星 SM-P583 上的 32 位 Android 8.1（API 27，`armeabi-v7a`），见[真机性能验证记录](./ANDROID_PERFORMANCE.md)。本地构建使用 JDK 17、Android SDK 和 ADB，编译所需的 SDK、Build Tools、NDK 与 Gradle 版本以 SDK 58 prebuild 生成的工程为准。
-- iOS：macOS 26.6 或更高版本、Xcode 27.1 或更高版本、CocoaPods；最低部署版本为 iOS 16.4。CI 使用 GitHub 的 `xcode-27` runner 及其默认 Xcode，以使用 iOS 27.1 或更新的 SDK 并启用 iPhone Duo 的完整屏幕布局模式；实际适配仍需模拟器或真机验证。
+- iOS：macOS 26.6 或更高版本、Xcode 27.1 或更高版本、CocoaPods；最低部署版本为 iOS 16.0（见下方「iOS 16.0 兼容说明」）。CI 使用 GitHub 的 `xcode-27` runner 及其默认 Xcode，以使用 iOS 27.1 或更新的 SDK 并启用 iPhone Duo 的完整屏幕布局模式；实际适配仍需模拟器或真机验证。
 - 应用必须使用 Development Build 或 Release 原生包，Expo Go 不包含项目所需的原生模块。
 
 ## SDK 58 升级与依赖边界
 
-从 SDK 55 的本地工程升级时，停止 Metro，切换到 Node.js 24 并运行 `npm ci`。先备份生成目录内必要的本机签名和 `.xcode.env.local` 配置，再运行 `npx expo prebuild --clean`，重新编译、安装 Development Build，最后用 `npm start -- --clear` 启动 Metro。SDK 58 的 prebuild 默认清理并重新生成原生目录；只有显式 `--no-clean` 才保留原目录，不能依赖默认命令保留手工修改；原生依赖升级也不能仅靠 Fast Refresh 生效。应用配置及本地模块的 iOS target 同步为 16.4。若保留 `.xcode.env.local`，确认其中的 `NODE_BINARY` 指向兼容的 Node.js 24，不能继续沿用 Node.js 25 路径。
+从 SDK 55 的本地工程升级时，停止 Metro，切换到 Node.js 24 并运行 `npm ci`。先备份生成目录内必要的本机签名和 `.xcode.env.local` 配置，再运行 `npx expo prebuild --clean`，重新编译、安装 Development Build，最后用 `npm start -- --clear` 启动 Metro。SDK 58 的 prebuild 默认清理并重新生成原生目录；只有显式 `--no-clean` 才保留原目录，不能依赖默认命令保留手工修改；原生依赖升级也不能仅靠 Fast Refresh 生效。应用配置及本地模块的 iOS target 同步为 16.0。若保留 `.xcode.env.local`，确认其中的 `NODE_BINARY` 指向兼容的 Node.js 24，不能继续沿用 Node.js 25 路径。
 
 依赖按以下兼容边界维护：
 
@@ -101,7 +101,7 @@ npx expo run:ios --configuration Debug --device
 
 SDK 58 的原生模板已经提供 Scene 生命周期，直接由 Expo 管理 AppDelegate 和 SceneDelegate；旧的 `withIosSceneLifecycle` 和 `ZhihuSceneDelegate.swift` 适配已移除。升级时必须重新生成工程，避免残留旧的窗口启动代码。冷/热链接与前后台切换仍需在原生包中验证；平台依据见 [Apple 迁移说明](https://developer.apple.com/documentation/uikit/transitioning-to-the-uikit-scene-based-life-cycle) 与 [Expo Scene 说明](https://github.com/expo/fyi/blob/main/ios-scene-lifecycle.md)。
 
-Firebase 26 继续通过 CocoaPods 链接，`withIosFirebaseCocoaPods` 保留禁用 Firebase SPM 的配置，并把 Pods 最低部署版本统一提升到 16.4。[Firebase app 补丁](../patches/@react-native-firebase+app+26.4.0.patch) 回植上游 Scene 模板锚点适配，让初始化注入 SDK 58 的 AppDelegate。开启 telemetry 时需确认 Firebase 初始化只执行一次；分别检查开启和关闭 telemetry 的干净 iOS prebuild，不复用已迁移的 `ios/` 代替验证。
+Firebase 26 继续通过 CocoaPods 链接，`withIosFirebaseCocoaPods` 保留禁用 Firebase SPM 的配置；Pods 最低部署版本由 `withIos16DeploymentTarget` 统一对齐为 16.0。[Firebase app 补丁](../patches/@react-native-firebase+app+26.4.0.patch) 回植上游 Scene 模板锚点适配，让初始化注入 SDK 58 的 AppDelegate。开启 telemetry 时需确认 Firebase 初始化只执行一次；分别检查开启和关闭 telemetry 的干净 iOS prebuild，不复用已迁移的 `ios/` 代替验证。
 
 iOS 原生 tab 自动收起使用 [Screens 补丁](../patches/react-native-screens+4.31.0.patch)，按祖先裁切后的可见面积选择当前竖向列表，忽略隐藏、禁用及横向滚动容器。首页左右切页时监听外层横向容器的几何变化，主动更新 UIKit 底边滚动绑定；Fabric 惰性挂载、布局和返回页面也会刷新，离页移除监听。不能缓存首次找到的列表，否则已访问的离屏页仍可能控制 tab 收起。`bash scripts/test-ios-tab-scroll-binding.sh` 在临时 iOS 模拟器中直接测试生产 finder/tracker 的 UIKit 行为，退出时删除测试模拟器。仍需在原生应用中检查首次打开各列表、连续左右滑动、取消半途切页、切换底部 tab 和从详情返回后的收起/展开。
 
@@ -136,10 +136,10 @@ Web 适合检查路由和不依赖原生模块的页面，不代表 Android/iOS 
 在 macOS 上用 Xcode 登录 Apple 账号，确保钥匙串中已有对应团队的 Apple Development 证书和私钥。连接并解锁已配对的 iPhone，开启开发者模式。只对可信的本项目未签名 IPA 运行以下命令。
 
 ```bash
-./scripts/sign-ios-ipa.sh ~/Downloads/zhihu-minus-minus-v0.10.2-unsigned.ipa
+./scripts/sign-ios-ipa.sh ~/Downloads/zhihu-minus-minus-v0.10.2-unsigned.tipa
 ```
 
-按提示选择组织、证书和设备，输入个人 Bundle ID 或回车使用团队默认值。更新时沿用相同团队和 Bundle ID。脚本构建临时空工程获取开发描述文件，Xcode 可能向 Apple 注册设备和 App ID。脚本会重签内嵌框架及主应用，在输入文件旁生成 `-signed.ipa` 并安装。可在输入路径后指定新的输出路径，已有文件不会被覆盖。
+按提示选择组织、证书和设备，输入个人 Bundle ID 或回车使用团队默认值。更新时沿用相同团队和 Bundle ID。脚本构建临时空工程获取开发描述文件，Xcode 可能向 Apple 注册设备和 App ID。脚本会重签内嵌框架及主应用，在输入文件旁生成 `-signed.tipa` 并安装。可在输入路径后指定新的输出路径，已有文件不会被覆盖。
 
 在输入路径前加 `--sign-only` 可跳过安装，仍需选择可用真机。签名包含开发描述文件，请勿公开发布。脚本不支持含扩展或需要额外权限的应用。
 
@@ -304,7 +304,9 @@ npm run check
 
 新增的 [tiqian-super-mini 功能原型](../src/features/rich-content/docs/renderer-v2-experiment-03-native-flow.md) 经过 HTML → `ZhihuDocument` → Rich Text IR → 本地 `modules/zhihu-rich-text`，初步支持同一流跨段选择、source map、装饰和行内附件。入口为上述案例列表的“tiqian-super-mini 原型”，也可在开发构建打开 `zhihu--:///dev/rich-content/prototype`。Android使用TextView/Spannable，iOS新增UIKit/TextKit adapter，两端共享Document、IR与JS交互宿主。未包含该模块或不支持的平台回退到 WebView。新增或变更模块后，对目标平台运行 `npx expo prebuild --platform android --no-install` 或 `npx expo prebuild --platform ios --no-install`，并重新编译/安装development build；Fast Refresh不能添加原生模块，Expo Go不支持此能力。iOS SVG解码依赖由本地podspec声明，prebuild后需安装Pods。
 
-SDK 58 将 iOS 最低版本提升为 16.4，旧版 `expo-router` 的 iOS 15 `UIAction.subtitle` 可用性补丁已移除。重新 prebuild 后安装 Pods，不能继续使用 SDK 55 的生成工程。
+SDK 58 官方将 iOS 最低版本提升为 16.4，旧版 `expo-router` 的 iOS 15 `UIAction.subtitle` 可用性补丁已移除。本项目把部署目标下调到 16.0（仅 16.0，不含 15.x），本地模块 podspec 与 iOS 辅助脚本同步为 16.0；[`withIos16DeploymentTarget`](../plugins/withIos16DeploymentTarget.js) 直接把 `Podfile.properties.json` 的 `ios.deploymentTarget` 和 Xcode 主工程的 `IPHONEOS_DEPLOYMENT_TARGET` 设为 `16.0`（`expo-build-properties` 会拒绝低于 16.4 的值，因此不能通过该插件传入），并在 Podfile 的 `pre_install` 中把高于 16.0 的 pod target 平台下调、`post_install` 中把 Pods 的 `IPHONEOS_DEPLOYMENT_TARGET` 统一设为 `16.0`，以免 16.4 的 podspec 声明把 Pods 编译产物抬高而无法链接进 16.0 主工程。
+
+依据是 React Native 0.88 的 `min_ios_version_supported` 为 15.1、Firebase 26.4 的 `iosTarget` 为 15.0、ExpoModulesCore 预编译 xcframework 目标为 16.0，且 SDK 58 原生源码对 16.4 专有 API 使用 `#available(iOS 16.4, *)` 守卫。该下调低于 Expo SDK 58 官方支持下限，依赖升级时必须重新核对新版本是否引入未加守卫的 16.1–16.4 API；重新 prebuild 后安装 Pods，不能继续使用 SDK 55 的生成工程，也必须在 iOS 16.0 真机或模拟器上完成原生编译与运行验收。
 
 已安装development build并连接Metro的iOS模拟器可直接打开合成案例：
 

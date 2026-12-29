@@ -259,12 +259,12 @@
             "useLegacyPackaging": true
           },
           "ios": {
-            "deploymentTarget": "16.4",
             "useFrameworks": "static",
             "forceStaticLinking": ["RNFBApp", "RNFBAnalytics"]
           }
         }
       ],
+      "./plugins/withIos16DeploymentTarget",
       "expo-web-browser",
       "expo-video",
       "expo-sharing",

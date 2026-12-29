@@ -32,7 +32,7 @@ Android job 需要全部 5 个 Secret：`EXPO_TOKEN` 加上 4 个 telemetry Secr
 
 1. `quality` job 使用 Node.js 24 执行 `npm ci` 和 `npm run check`，包括 TypeScript、Biome、全部测试和富文本 fixture 分析。
 2. `build-android` 使用 EAS CLI 25.3.0 和 `preview` profile，在 Ubuntu 上执行 `assembleRelease` 生成四个单 ABI APK，并检查每个 APK 实际包含的 ABI。prebuild 通过 `withAndroidBuildMemory` 将 Gradle 最大堆设为 4 GB、worker 上限设为 2，并关闭跨项目并行，控制多 ABI 封装的内存峰值。`preview` 是 EAS 构建配置名称，不再写入 APK 文件名。
-3. `build-ios` 使用 GitHub 的 `xcode-27` runner 及其默认 Xcode，执行干净 iOS prebuild、CocoaPods 安装和无签名 `xcodebuild`（iOS 最低版本 16.4）。该 runner 提供 iOS 27.1 或更新的 SDK，会启用 iPhone Duo 的完整屏幕布局模式；这不等同于布局已经验证，仍需用 Duo 模拟器或真机检查折叠、展开、非对称安全区及分屏布局。构建及 Sentry 上传完成后，复制 `.app` 到 `Payload`，运行 [`strip-ios-app.py`](../scripts/strip-ios-app.py) 去除局部原生符号，校验 UUID、外部符号和运行时内容不变后打包为 IPA；脚本拒绝签名包，失败会停止发布。原始构建和 dSYM 保留，匹配 dSYM 仍是完整原生栈符号化的必要输入。
+3. `build-ios` 使用 GitHub 的 `xcode-27` runner 及其默认 Xcode，执行干净 iOS prebuild、CocoaPods 安装和无签名 `xcodebuild`（iOS 最低版本 16.0）。该 runner 提供 iOS 27.1 或更新的 SDK，会启用 iPhone Duo 的完整屏幕布局模式；这不等同于布局已经验证，仍需用 Duo 模拟器或真机检查折叠、展开、非对称安全区及分屏布局。构建及 Sentry 上传完成后，复制 `.app` 到 `Payload`，运行 [`strip-ios-app.py`](../scripts/strip-ios-app.py) 去除局部原生符号，校验 UUID、外部符号和运行时内容不变后打包为 IPA；脚本拒绝签名包，失败会停止发布。原始构建和 dSYM 保留，匹配 dSYM 仍是完整原生栈符号化的必要输入。
 4. 两个平台分别上传 artifact，临时 artifact 默认保留 7 天。
 5. `release` 模式下载全部产物，从真实 IPA 生成 `altstore-source.json` 和 `SHA256SUMS.txt`，先用 arm64-v8a APK 创建草稿 Release，再上传其余附件，确保旧版一键更新仍将 arm64-v8a 识别为第一个 APK。只有全部附件上传成功后，才按 `publish_release` 公开 Release。
 6. Release 的说明由 GitHub 结合 [`.github/release.yml`](../.github/release.yml) 和 PR label 自动生成；工作流额外注明 ABI、未签名 IPA 和校验文件信息。
@@ -47,8 +47,8 @@ Android job 需要全部 5 个 Secret：`EXPO_TOKEN` 加上 4 个 telemetry Secr
 | `zhihu-minus-minus-v<version>-compat-armeabi-v7a.apk` | Android 32 位 ARM 兼容包，未完成完整实机验证 |
 | `zhihu-minus-minus-v<version>-compat-x86.apk` | Android 32 位 x86 兼容包，未完成完整实机验证 |
 | `zhihu-minus-minus-v<version>-compat-x86_64.apk` | Android 64 位 x86 兼容包，未完成完整实机验证 |
-| `zhihu-minus-minus-v<version>-unsigned.ipa` | 未签名 iOS 包，需要用户自行签名和安装 |
-| `altstore-source.json` | SideStore / AltStore Classic 订阅源，指向同一 Release 的 IPA |
+| `zhihu-minus-minus-v<version>-unsigned.tipa` | 未签名 iOS 包（IPA 改后缀），需要用户自行签名和安装 |
+| `altstore-source.json` | SideStore / AltStore Classic 订阅源，指向同一 Release 的 TIPA |
 | `SHA256SUMS.txt` | 全部 APK、IPA 和订阅源的 SHA-256 校验值 |
 
 从 v0.6.2 起，客户端会根据设备支持的 ABI 精确选择更新 APK。无法识别设备 ABI 或找不到匹配附件时，不会盲目下载错误架构，只保留 GitHub Release 下载入口。arm64-v8a 仍需作为第一个附件创建，以兼容 v0.6.1 及更早客户端的更新逻辑。
@@ -73,7 +73,7 @@ https://github.com/huamurui/zhihu-minus-minus/releases/latest/download/altstore-
 
 ```bash
 python3 scripts/generate-altstore-source.py \
-  --ipa "/path/to/zhihu-minus-minus-v<version>-unsigned.ipa" \
+  --ipa "/path/to/zhihu-minus-minus-v<version>-unsigned.tipa" \
   --output /tmp/altstore-source.json \
   --repository huamurui/zhihu-minus-minus \
   --commit "$(git rev-parse HEAD)" \

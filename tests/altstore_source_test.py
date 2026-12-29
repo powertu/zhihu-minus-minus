@@ -38,7 +38,7 @@ class AltStoreSourceTests(unittest.TestCase):
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory()
         self.addCleanup(self.directory.cleanup)
-        self.ipa = Path(self.directory.name) / "zhihu-minus-minus-v1.2.3-unsigned.ipa"
+        self.ipa = Path(self.directory.name) / "zhihu-minus-minus-v1.2.3-unsigned.tipa"
         self.output = Path(self.directory.name) / "source.json"
         self.info = {
             "CFBundleDisplayName": "知乎--",
@@ -84,7 +84,7 @@ class AltStoreSourceTests(unittest.TestCase):
         self.assertEqual(version["buildVersion"], "456")
         self.assertEqual(version["size"], self.ipa.stat().st_size)
         self.assertEqual(version["minOSVersion"], "16.0")
-        self.assertEqual(version["downloadURL"], "https://github.com/example/zhihu-minus-minus/releases/download/v1.2.3/zhihu-minus-minus-v1.2.3-unsigned.ipa")
+        self.assertEqual(version["downloadURL"], "https://github.com/example/zhihu-minus-minus/releases/download/v1.2.3/zhihu-minus-minus-v1.2.3-unsigned.tipa")
         self.assertEqual(source["sourceURL"], "https://github.com/example/zhihu-minus-minus/releases/latest/download/altstore-source.json")
         icon_url = f"https://raw.githubusercontent.com/example/zhihu-minus-minus/{COMMIT}/src/assets/images/icon.png"
         self.assertEqual(source["iconURL"], icon_url)
@@ -151,9 +151,9 @@ class AltStoreSourceTests(unittest.TestCase):
 
     def test_filename_must_match_release_name(self):
         self.write_ipa()
-        renamed = self.ipa.with_name("other.ipa")
+        renamed = self.ipa.with_name("other.tipa")
         self.ipa.rename(renamed)
-        with self.assertRaisesRegex(ValueError, "Expected IPA filename"):
+        with self.assertRaisesRegex(ValueError, "Expected TIPA filename"):
             self.generate(ipa_path=renamed)
 
     def test_reject_multiple_main_apps(self):

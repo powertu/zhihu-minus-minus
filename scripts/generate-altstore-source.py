@@ -170,9 +170,9 @@ def generate_source(ipa_path, config, repository, commit, date):
     bundle_id = require_string(info, "CFBundleIdentifier")
     if version != expo["version"] or bundle_id != expo["ios"]["bundleIdentifier"]:
         raise ValueError("IPA version or bundle identifier does not match app.json")
-    expected_name = f"zhihu-minus-minus-v{version}-unsigned.ipa"
+    expected_name = f"zhihu-minus-minus-v{version}-unsigned.tipa"
     if ipa_path.name != expected_name:
-        raise ValueError(f"Expected IPA filename: {expected_name}")
+        raise ValueError(f"Expected TIPA filename: {expected_name}")
     website = f"https://github.com/{repository}"
     icon_url = f"https://raw.githubusercontent.com/{repository}/{commit}/src/assets/images/icon.png"
     name = info.get("CFBundleDisplayName") or require_string(info, "CFBundleName")

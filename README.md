@@ -109,11 +109,11 @@
 | 大多数 Android 手机和平板 | Android 7.0 | `arm64-v8a.apk` |
 | 仅支持 32 位的 ARM 设备 | Android 7.0 | `compat-armeabi-v7a.apk` |
 | x86 设备或模拟器 | Android 7.0 | `compat-x86.apk` 或 `compat-x86_64.apk` |
-| iPhone 和 iPad | iOS / iPadOS 16.4 | `unsigned.ipa`，需自行签名 |
+| iPhone 和 iPad | iOS / iPadOS 16.0 | `unsigned.tipa`，需自行签名 |
 
 **Android** 支持在应用内检查、下载并安装更新。目前真机验证过的最低系统版本为 32 位 Android 8.1（API 27）。
 
-**iOS** 需侧载安装，应用不会在 App Store 上架。使用 iOS 15.1 至 16.3.x 的设备可下载最后一个兼容版本 [v0.9.3](https://github.com/huamurui/zhihu-minus-minus/releases/tag/v0.9.3)。
+**iOS** 需侧载安装，应用不会在 App Store 上架。本仓库已将最低部署版本下调至 iOS 16.0；使用 iOS 15.1 至 15.x 的设备仍可使用最后一个兼容版本 [v0.9.3](https://github.com/huamurui/zhihu-minus-minus/releases/tag/v0.9.3)。
 
 <details>
 <summary>通过 SideStore 或 AltStore Classic 安装和更新</summary>

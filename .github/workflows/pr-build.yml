@@ -304,7 +304,7 @@ jobs:
           retention-days: 7
 
   build-ios:
-    name: Build unsigned iOS IPA
+    name: Build unsigned iOS TIPA
     needs: [setup, quality]
     if: |
       needs.setup.outputs.authorized == 'true' &&
@@ -416,12 +416,12 @@ jobs:
           fi
           echo "Sentry source map upload completed and server processing verified."
 
-      - name: Package unsigned IPA
+      - name: Package unsigned TIPA
         id: ios-artifact
         run: |
           APP_VERSION=$(node -p "require('./package.json').version")
-          IPA_NAME="zhihu-minus-minus-pr${{ needs.setup.outputs.pr_number }}-v${APP_VERSION}-unsigned.ipa"
-          ARTIFACT_DIR="${RUNNER_TEMP}/ipa-build"
+          TIPA_NAME="zhihu-minus-minus-pr${{ needs.setup.outputs.pr_number }}-v${APP_VERSION}-unsigned.tipa"
+          ARTIFACT_DIR="${RUNNER_TEMP}/tipa-build"
           APP_PATH=$(find build -name "*.app" | head -n 1)
 
           if [ -z "$APP_PATH" ]; then
@@ -433,13 +433,13 @@ jobs:
           cp -R "$APP_PATH" "${ARTIFACT_DIR}/Payload/"
           python3 scripts/strip-ios-app.py "${ARTIFACT_DIR}/Payload/$(basename "$APP_PATH")"
           cd "$ARTIFACT_DIR"
-          zip -r "$IPA_NAME" Payload
-          echo "path=${ARTIFACT_DIR}/${IPA_NAME}" >> "$GITHUB_OUTPUT"
+          zip -r "$TIPA_NAME" Payload
+          echo "path=${ARTIFACT_DIR}/${TIPA_NAME}" >> "$GITHUB_OUTPUT"
 
       - name: Upload iOS artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ios-ipa-pr-${{ needs.setup.outputs.pr_number }}
+          name: ios-tipa-pr-${{ needs.setup.outputs.pr_number }}
           path: ${{ steps.ios-artifact.outputs.path }}
           if-no-files-found: error
           retention-days: 7
@@ -487,7 +487,7 @@ jobs:
                 body += `- 📱 **Android**: \`android-apks-pr-${prNumber}\`（内含 \`arm64-v8a\` 主包及兼容包）\n`;
               }
               if (iosBuilt) {
-                body += `- 🍎 **iOS**: \`ios-ipa-pr-${prNumber}\`（未签名 IPA，支持 SideStore / AltStore 侧载）\n`;
+                body += `- 🍎 **iOS**: \`ios-tipa-pr-${prNumber}\`（未签名 TIPA，支持 SideStore / AltStore 侧载）\n`;
               }
             } else {
               body = `### ❌ PR Preview 构建失败\n\n` +

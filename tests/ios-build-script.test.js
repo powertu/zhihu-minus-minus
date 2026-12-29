@@ -91,7 +91,7 @@ fi`,
   test('refreshes existing native code and preserves other artifacts and local Xcode settings', () => {
     const oldIpa = path.join(
       directory,
-      'zhihu-minus-minus-v1.0.0-unsigned.ipa',
+      'zhihu-minus-minus-v1.0.0-unsigned.tipa',
     );
     const localEnv = path.join(directory, 'ios', '.xcode.env.local');
     fs.writeFileSync(oldIpa, 'previous build');
@@ -119,7 +119,7 @@ fi`,
     expect(fs.existsSync(path.join(directory, 'Payload', 'user-file'))).toBe(
       true,
     );
-    const ipa = path.join(directory, 'zhihu-minus-minus-v1.2.3-unsigned.ipa');
+    const ipa = path.join(directory, 'zhihu-minus-minus-v1.2.3-unsigned.tipa');
     const entries = spawnSync('unzip', ['-Z1', ipa], { encoding: 'utf8' });
     expect(entries.status).toBe(0);
     expect(entries.stdout).toContain('Payload/ReviewFixture.app/ReviewFixture');
@@ -198,7 +198,7 @@ exec /bin/cp "$@"
   });
 
   test('keeps the previous same-version IPA when stripping fails', () => {
-    const ipa = path.join(directory, 'zhihu-minus-minus-v1.2.3-unsigned.ipa');
+    const ipa = path.join(directory, 'zhihu-minus-minus-v1.2.3-unsigned.tipa');
     fs.writeFileSync(ipa, 'previous same-version build');
 
     expect(run({ IPA_TEST_STRIP_EXIT: '1' }).status).not.toBe(0);
@@ -251,7 +251,7 @@ exec /bin/cp "$@"
     expect(run({ IPA_TEST_MULTIPLE_APPS: '1' }).status).not.toBe(0);
     expect(
       fs.existsSync(
-        path.join(directory, 'zhihu-minus-minus-v1.2.3-unsigned.ipa'),
+        path.join(directory, 'zhihu-minus-minus-v1.2.3-unsigned.tipa'),
       ),
     ).toBe(false);
   });
