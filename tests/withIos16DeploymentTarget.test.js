@@ -47,13 +47,13 @@ function applyPodfile(contents) {
   return apply('podfile', { contents }).contents;
 }
 
-test('sets iOS 16.0 in Podfile.properties.json and the Xcode app target', () => {
+test('keeps autolinking platform at 16.4 and sets the Xcode app target to 16.0', () => {
   expect(
     apply('podfileProperties', {
       'ios.useFrameworks': 'static',
-      'ios.deploymentTarget': '16.4',
+      'ios.deploymentTarget': '16.0',
     }),
-  ).toEqual({ 'ios.useFrameworks': 'static', 'ios.deploymentTarget': '16.0' });
+  ).toEqual({ 'ios.useFrameworks': 'static', 'ios.deploymentTarget': '16.4' });
 
   const project = {
     targets: {
@@ -91,10 +91,10 @@ test('sets iOS 16.0 in Podfile.properties.json and the Xcode app target', () => 
   ).toBe('16.4');
 });
 
-test('aligns Podfile platform and all pod targets to 16.0 idempotently', () => {
+test('lowers all pod targets to 16.0 while keeping the autolinking platform idempotently', () => {
   const result = applyPodfile(PODFILE);
   expect(result).toContain(
-    "platform :ios, podfile_properties['ios.deploymentTarget'] || '16.0'",
+    "platform :ios, podfile_properties['ios.deploymentTarget'] || '16.4'",
   );
   expect(result).toContain('pre_install do |installer|');
   expect(result).toContain("Pod::Platform.new(:ios, '16.0')");

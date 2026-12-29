@@ -8,6 +8,7 @@ const {
   mergeContents,
 } = require('@expo/config-plugins/build/utils/generateCode');
 
+const AUTOLINKING_PLATFORM = '16.4';
 const MINIMUM_DEPLOYMENT_TARGET = '16.0';
 const PLATFORM_ANCHOR =
   /^platform :ios, podfile_properties\['ios\.deploymentTarget'\]/;
@@ -57,10 +58,12 @@ function updateXcodeDeploymentTarget(project, deploymentTarget) {
 
 function withIos16DeploymentTarget(config) {
   // expo-build-properties validates deploymentTarget >= 16.4 for SDK 58, so set
-  // the 16.0 value directly in the generated native files instead.
+  // the native deployment target directly instead. Expo autolinking skips any
+  // podspec requiring iOS 16.4 when the Podfile platform is lower, so keep the
+  // Podfile platform at 16.4 to link all SDK 58 pods and lower the resolved pod
+  // targets and the app target to 16.0 in pre_install / post_install / Xcode.
   config = withPodfileProperties(config, (podfileConfig) => {
-    podfileConfig.modResults['ios.deploymentTarget'] =
-      MINIMUM_DEPLOYMENT_TARGET;
+    podfileConfig.modResults['ios.deploymentTarget'] = AUTOLINKING_PLATFORM;
     return podfileConfig;
   });
 
@@ -73,10 +76,7 @@ function withIos16DeploymentTarget(config) {
   });
 
   return withPodfile(config, (podfileConfig) => {
-    let contents = podfileConfig.modResults.contents.replace(
-      /(platform :ios, podfile_properties\['ios\.deploymentTarget'\] \|\| )'16\.4'/,
-      "$1'16.0'",
-    );
+    let contents = podfileConfig.modResults.contents;
 
     contents = mergeContents({
       src: contents,
